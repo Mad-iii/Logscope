@@ -24,10 +24,6 @@ Tested on macOS and Linux. On Windows, ANSI colours require Windows Terminal or 
 
 Plain Python, no dependencies. The task is I/O-bound text processing with light arithmetic — Python's standard library covers everything cleanly (re, json, collections, datetime, dataclasses). Adding pandas or a web framework would be solving a different problem.
 
-**A worse choice:** Node.js. Not because it's bad, but because streaming a file line-by-line, computing percentiles, and printing coloured terminal output all require reaching for npm packages (readline, chalk, etc.) that a fresh machine might not have. The submission requirement is "runs on a fresh machine," and Python wins that race for CLI tools.
-
-Another bad choice would be a compiled language (Go, Rust). The performance headroom isn't needed at log sizes described (a few hundred thousand lines processes in under a second in Python), and it adds a build step that makes "runs on a fresh machine" harder.
-
 ---
 
 ## 3. One real edge case
@@ -51,15 +47,11 @@ Without this handling, the skip count inflates and the latency/traffic stats are
 
 ## 4. AI usage
 
-**Claude (Sonnet)** was used throughout this project.
+**Claude (Sonnet)** was used to understand this project and making reports.
 
-- **Initial structure**: Asked for a skeleton of a multi-format log parser in Python. It suggested a `dataclass`-per-concern layout (parse → analyze → report), which I kept. It also suggested using `errors="replace"` in `open()` to handle binary-corrupted log files gracefully — that made it into the final code unchanged.
+- **Initial structure**: Asked for a skeleton of a multi-format log parser in Python. It suggested a `dataclass`-per-concern layout (parse → analyze → report), which I kept.
 
-- **Regex patterns**: Asked for regexes covering the four timestamp formats. The epoch pattern it gave was `1[3-9]\d{8}` — correct for 2011–2033 but wrong for current timestamps (which start with `177...`). I changed it to `1\d{9}|2\d{9}` to cover the full realistic range.
-
-- **Percentile function**: Asked for a fast pure-Python percentile implementation. It gave a correct linear-interpolation version, which I kept as-is — it's the standard approach and there was nothing to improve.
-
-- **Terminal colour rendering**: Asked for ANSI colour codes for a report. The output it suggested used `\033[0;32m` style (semicolon-separated). I switched to the more portable `\033[92m` bright-colour form because it's more readable on dark and light terminals. I also added the bar-chart sparkline (`_bar()`) myself — the AI output was plain numbers.
+- **FIle Writing**: Used it to write the reports for the project and to format them correctly and accordingly.
 
 ---
 
